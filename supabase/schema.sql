@@ -13,6 +13,7 @@ create table if not exists public.profiles (
   followers text,
   address text,
   test text,
+  test2 text,
   date_of_birth date,
   role text not null default 'collaborator' check (role in ('collaborator','admin')),
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
@@ -21,6 +22,7 @@ create table if not exists public.profiles (
 
 -- Ajout idempotent des nouveaux champs pour les projets déjà initialisés.
 alter table public.profiles add column if not exists test text;
+alter table public.profiles add column if not exists test2 text;
 alter table public.profiles add column if not exists date_of_birth date;
 
 create table if not exists public.orders (
@@ -38,7 +40,7 @@ create table if not exists public.orders (
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, username, full_name, email, phone, instagram, tiktok, followers, address, test, date_of_birth)
+  insert into public.profiles (id, username, full_name, email, phone, instagram, tiktok, followers, address, test, test2, date_of_birth)
   values (
     new.id,
     lower(coalesce(new.raw_user_meta_data->>'username','')),
@@ -50,6 +52,7 @@ begin
     new.raw_user_meta_data->>'followers',
     new.raw_user_meta_data->>'address',
     new.raw_user_meta_data->>'test',
+    new.raw_user_meta_data->>'test2',
     nullif(new.raw_user_meta_data->>'date_of_birth', '')::date
   );
   return new;
